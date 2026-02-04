@@ -16,21 +16,39 @@ class DataManager {
     }
 
     init() {
-        // Initialize Admin if no users exist 
-        const users = this.getUsers();
-        if (users.length === 0) {
-            const adminUser = {
-                id: 'admin_001',
-                name: 'Admin Master',
-                email: 'admin@familycar.com',
-                password: 'admin', // In a real app, this should be hashed
-                role: 'admin',
-                phone: '081-234-5678',
-                joinedDate: new Date().toISOString()
-            };
-            this.saveUser(adminUser);
-            console.log('Admin user initialized');
+        // --- ส่วนที่แก้ไข: จัดการ Admin User ---
+        let users = this.getUsers();
+        
+        const adminEmail = 'admin@familycar.com'; // อีเมลสำหรับ Admin
+        const adminPassword = '1234';             // รหัสผ่านที่กำหนด
+
+        // ข้อมูล Admin ที่ต้องการบังคับใช้
+        const adminData = {
+            id: 'admin_001',
+            name: 'Admin Master',
+            email: adminEmail,
+            password: adminPassword,
+            role: 'admin',
+            phone: '081-234-5678',
+            joinedDate: new Date().toISOString()
+        };
+
+        const adminIndex = users.findIndex(u => u.email === adminEmail);
+
+        if (adminIndex !== -1) {
+            // กรณีมี user admin อยู่แล้ว -> อัปเดตรหัสผ่านเป็น 1234
+            users[adminIndex] = { ...users[adminIndex], ...adminData };
+            console.log('Admin updated: Password reset to 1234');
+        } else {
+            // กรณีไม่มี -> สร้างใหม่เลย
+            users.push(adminData);
+            console.log('Admin created with password 1234');
         }
+
+        // บันทึกลง LocalStorage ทันที เพื่อให้พร้อม Login
+        localStorage.setItem(this.STORAGE_KEYS.USERS, JSON.stringify(users));
+
+        // ----------------------------------------
 
         // Initialize Categories
         const categories = this.getCategories();
